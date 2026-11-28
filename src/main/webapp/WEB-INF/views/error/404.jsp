@@ -1,0 +1,26 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" isErrorPage="true" %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Página no encontrada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center p-4">
+    <div class="text-center">
+        <div class="mb-8">
+            <svg class="mx-auto h-32 w-32 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <h1 class="text-6xl font-bold text-gray-800 mb-4">404</h1>
+        <h2 class="text-2xl font-semibold text-gray-700 mb-4">Página no encontrada</h2>
+        <p class="text-gray-600 mb-8">Lo sentimos, la página que buscas no existe.</p>
+        <a href="<%= request.getContextPath() %>/login" 
+           class="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-200">
+            Ir al inicio
+        </a>
+    </div>
+</body>
+</html>
