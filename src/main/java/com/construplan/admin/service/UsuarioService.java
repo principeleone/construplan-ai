@@ -56,9 +56,8 @@ public class UsuarioService {
 	        if (usuarioRepository.existsByUsername(usuario.getUsername()))
 	            throw new IllegalStateException("El nombre de usuario ya existe");
 
-	        //usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
-	        System.out.print("USUARIO?¨========");
-	        System.out.println(usuario);
+	        // Se encripta la contraseña con BCrypt antes de persistir para evitar almacenamiento en texto plano
+	        usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
 	        usuarioRepository.save(usuario);
 	        return true;
 	    }

@@ -2,7 +2,7 @@
 
 | Module | Keywords | Code Paths | File | Updated |
 |---|---|---|---|---|
-| admin | usuario, rol, empleado, proyecto, configuracion, fotocheck | `src/main/java/com/construplan/admin/**` | `_global.md` | 2611281745 |
+| admin | usuario, rol, empleado, proyecto, configuracion, fotocheck | `src/main/java/com/construplan/admin/**` | `_global.md` | 2611281758 |
 | campo | tarea, meta, asignacion, produccion, validacion, alerta, monitor | `src/main/java/com/construplan/campo/**` | `portero.md` | 2611281745 |
 | empleado | empleado, asistencia, registro diario, jornada, ticket, qr | `src/main/java/com/construplan/empleado/**` | `portero.md` | 2611281745 |
 | oficina | sueldo, planilla, ajuste, reporte, jasper | `src/main/java/com/construplan/oficina/**` | `_global.md` | 2611281745 |
