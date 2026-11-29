@@ -80,7 +80,7 @@
         <!-- Distribución por Roles -->
         <div class="mt-8 bg-white shadow rounded-lg p-6">
             <h2 class="text-lg font-semibold text-gray-900 mb-4">Distribución por Roles</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="border-l-4 border-blue-500 pl-4">
                     <p class="text-sm text-gray-600">Empleados</p>
                     <p class="text-2xl font-bold text-blue-600" th:text="${countEmpleados}"></p>
@@ -92,6 +92,10 @@
                 <div class="border-l-4 border-purple-500 pl-4">
                     <p class="text-sm text-gray-600">Ingenieros de Oficina</p>
                     <p class="text-2xl font-bold text-purple-600" th:text="${countOficina}"></p>
+                </div>
+                <div class="border-l-4 border-emerald-500 pl-4">
+                    <p class="text-sm text-gray-600">Porteros</p>
+                    <p class="text-2xl font-bold text-emerald-600" th:text="${countPortero}"></p>
                 </div>
                 <div class="border-l-4 border-red-500 pl-4">
                     <p class="text-sm text-gray-600">Administradores</p>
@@ -188,7 +192,8 @@
                                       th:classappend="${u.rol.name() == 'ADMIN'}    ? 'bg-red-100 text-red-800' :
                                                       (${u.rol.name() == 'OFICINA'} ? 'bg-purple-100 text-purple-800' :
                                                       (${u.rol.name() == 'CAMPO'}   ? 'bg-yellow-100 text-yellow-800' :
-                                                       'bg-blue-100 text-blue-800'))"
+                                                      (${u.rol.name() == 'PORTERO'} ? 'bg-emerald-100 text-emerald-800' :
+                                                       'bg-blue-100 text-blue-800')))"
                                       class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
                                 </span>
                             </td>

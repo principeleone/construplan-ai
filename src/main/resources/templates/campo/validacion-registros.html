@@ -82,27 +82,36 @@
                                     <div class="flex items-center">
                                         <div class="flex-shrink-0 h-8 w-8 bg-primary rounded-full flex items-center justify-center">
                                             <span class="text-xs font-bold text-white"
-                                                  th:text="${registro.asignacion.empleado.nombres.substring(0,1) + registro.asignacion.empleado.apellidos.substring(0,1)}"></span>
+                                                  th:text="${registro.empleadoEfectivo.nombres.substring(0,1) + registro.empleadoEfectivo.apellidos.substring(0,1)}"></span>
                                         </div>
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-gray-900"
-                                               th:text="${registro.asignacion.empleado.nombreCompleto}"></p>
+                                               th:text="${registro.empleadoEfectivo.nombreCompleto}"></p>
                                         </div>
                                     </div>
                                 </td>
                                 <!-- DNI -->
                                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600"
-                                    th:text="${registro.asignacion.empleado.dni}"></td>
+                                    th:text="${registro.empleadoEfectivo.dni}"></td>
                                 <!-- Proyecto -->
                                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600"
-                                    th:text="${registro.asignacion.proyecto.nombre}"></td>
+                                    th:text="${registro.nombreProyectoEfectivo}"></td>
                                 <!-- Tarea -->
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    <span class="text-sm text-gray-900" th:text="${registro.asignacion.tarea.nombre}"></span>
+                                    <span th:if="${registro.tieneAsignacion}" class="text-sm text-gray-900" th:text="${registro.nombreTareaEfectiva}"></span>
+                                    <div th:unless="${registro.tieneAsignacion}" class="flex flex-col gap-1">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                                            Sin tarea asignada
+                                        </span>
+                                        <a th:href="@{/campo/asignaciones/nueva(idEmpleado=${registro.empleadoEfectivo.idEmpleado}, fecha=${registro.fechaEfectiva})}"
+                                           class="text-xs font-semibold text-primary hover:underline">
+                                            + Asignar ahora
+                                        </a>
+                                    </div>
                                 </td>
                                 <!-- Fecha -->
                                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600"
-                                    th:text="${#temporals.format(registro.asignacion.fecha, 'dd/MM/yyyy')}"></td>
+                                    th:text="${#temporals.format(registro.fechaEfectiva, 'dd/MM/yyyy')}"></td>
                                 <!-- Hora Inicio -->
                                 <td class="px-4 py-3 whitespace-nowrap text-sm text-center text-gray-600"
                                     th:text="${registro.horaInicio != null ? #temporals.format(registro.horaInicio, 'HH:mm') : '—'}"></td>

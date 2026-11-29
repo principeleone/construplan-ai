@@ -8,7 +8,8 @@ public enum Rol {
 	ADMIN("Administrador", "/admin/dashboard", "ROLE_ADMIN"),
 	OFICINA("Ingeniero de Oficina", "/oficina/dashboard", "ROLE_OFICINA"),
 	CAMPO("Ingeniero de Campo", "/campo/dashboard", "ROLE_CAMPO"),
-	EMPLEADO("Empleado", "/empleado/dashboard", "ROLE_EMPLEADO");
+	EMPLEADO("Empleado", "/empleado/dashboard", "ROLE_EMPLEADO"),
+	PORTERO("Portero", "/portero/escaner", "ROLE_PORTERO");
 
 	private final String descripcion;
 	private final String dashboardUrl;

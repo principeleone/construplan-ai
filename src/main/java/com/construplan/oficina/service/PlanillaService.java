@@ -105,7 +105,7 @@ public class PlanillaService {
         BigDecimal accumulatedPayment = BigDecimal.ZERO;
 
         for (RegistroDiario record : approvedRecords) {
-            LocalDate recordDate = record.getAsignacion().getFecha();
+            LocalDate recordDate = record.getFechaEfectiva();
             log.info("Procesando registro {} con fecha {}", record.getIdRegistro(), recordDate);
 
             Sueldo activeSalary = sueldoRepository.findSueldoActivoByEmpleadoAndFecha(idEmpleado, recordDate)

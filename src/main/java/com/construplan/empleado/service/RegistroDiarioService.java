@@ -51,9 +51,21 @@ public class RegistroDiarioService {
 
         RegistroDiario registro = registroExistente.orElseGet(() -> RegistroDiario.builder()
                 .asignacion(asignacion)
+                .empleado(asignacion.getEmpleado())
+                .fecha(hoy)
+                .metodoRegistro("AUTO_EMPLEADO")
                 .estado(EstadoRegistro.PENDIENTE)
                 .build());
 
+        if (registro.getEmpleado() == null) {
+            registro.setEmpleado(asignacion.getEmpleado());
+        }
+        if (registro.getFecha() == null) {
+            registro.setFecha(hoy);
+        }
+        if (registro.getMetodoRegistro() == null) {
+            registro.setMetodoRegistro("AUTO_EMPLEADO");
+        }
         registro.setHoraInicio(LocalTime.now());
         return registroDiarioRepository.save(registro);
     }
@@ -107,6 +119,9 @@ public class RegistroDiarioService {
         RegistroDiario registro = registroDiarioRepository.findByAsignacion_IdAsignacion(asignacion.getIdAsignacion())
                 .orElseGet(() -> RegistroDiario.builder()
                         .asignacion(asignacion)
+                        .empleado(asignacion.getEmpleado())
+                        .fecha(hoy)
+                        .metodoRegistro("AUTO_EMPLEADO")
                         .estado(EstadoRegistro.PENDIENTE)
                         .build());
 

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${esNuevoRegistro} ? 'Registro de Datos - ConstruPlan' : 'Mi Perfil - ConstruPlan'">Mi Perfil - ConstruPlan</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -122,6 +123,22 @@
                             <p class="text-lg font-semibold text-gray-900"
                                th:text="${empleado.usuario != null ? empleado.usuario.username : 'Sin usuario'}">—</p>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta de Fotocheck QR del Empleado -->
+            <div class="bg-white rounded-lg shadow mb-8 p-6" th:if="${qrPayload != null}">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">Mi Código QR de Asistencia</h2>
+                        <p class="text-sm text-gray-600 mt-1">
+                            Presente este código QR al Portero al ingresar o salir de la obra.
+                        </p>
+                        <p class="text-xs font-mono text-gray-400 mt-3 break-all" th:text="${qrPayload}"></p>
+                    </div>
+                    <div class="p-3 bg-white border border-gray-200 rounded-xl shadow-sm">
+                        <div id="employeeQr"></div>
                     </div>
                 </div>
             </div>
@@ -352,5 +369,17 @@
         }
     </style>
 
+    <script th:inline="javascript">
+        const qrPayload = /*[[${qrPayload}]]*/ null;
+        const qrTarget = document.getElementById('employeeQr');
+        if (qrPayload && qrTarget && typeof QRCode !== 'undefined') {
+            new QRCode(qrTarget, {
+                text: qrPayload,
+                width: 150,
+                height: 150,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+    </script>
 </body>
 </html>

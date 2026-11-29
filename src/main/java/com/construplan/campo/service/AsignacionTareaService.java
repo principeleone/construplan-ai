@@ -19,7 +19,10 @@ import com.construplan.campo.model.entity.Modalidad;
 import com.construplan.campo.repository.AsignacionTareaRepository;
 import com.construplan.campo.repository.MetaRepository;
 import com.construplan.empleado.model.entity.Empleado;
+import com.construplan.empleado.model.entity.RegistroDiario;
 import com.construplan.empleado.repository.EmpleadoRepository;
+import com.construplan.empleado.repository.RegistroDiarioRepository;
+import com.construplan.portero.service.FieldAlertService;
 
 @Service
 public class AsignacionTareaService {
@@ -37,6 +40,12 @@ public class AsignacionTareaService {
 
 	    @Autowired
 	    private UsuarioRepository usuarioRepository;
+
+	    @Autowired
+	    private RegistroDiarioRepository registroDiarioRepository;
+
+	    @Autowired
+	    private FieldAlertService fieldAlertService;
 
 	    // ─── Consultas ────────────────────────────────────────────────────────────
 
@@ -81,7 +90,17 @@ public class AsignacionTareaService {
 	                .modalidad(modalidad)
 	                .build();
 
-	        asignacionRepository.save(asignacion);
+	        AsignacionTarea savedAssignment = asignacionRepository.save(asignacion);
+
+	        // Concilia registros de portería que ingresaron sin tarea y cierra sus alertas pendientes
+	        List<RegistroDiario> unassignedRecords = registroDiarioRepository
+	                .findUnassignedByEmployeeAndDate(idEmpleado, fecha);
+	        for (RegistroDiario record : unassignedRecords) {
+	            record.setAsignacion(savedAssignment);
+	            registroDiarioRepository.save(record);
+	        }
+	        fieldAlertService.resolvePendingAlertsForEmployeeAndDate(idEmpleado, fecha, asignador);
+
 	        return true;
 	    }
 

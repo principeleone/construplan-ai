@@ -2,6 +2,7 @@ package com.construplan.empleado.model.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import com.construplan.admin.model.entity.Usuario;
 
@@ -15,6 +16,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -63,11 +65,22 @@ public class Empleado {
 	private String banco;
 	@Column(name = "cuenta_bancaria")
     private String cuentaBancaria;
+
+	@Column(name = "codigo_qr", length = 64, unique = true)
+	private String codigoQr;
 	
 	private boolean activo;
 	
 	// @Column(name = "fecha_registro", updatable = false)
 	 //   private LocalDateTime fechaRegistro;
+
+	@PrePersist
+	protected void assignDefaultQrCode() {
+		// Garantiza que todo empleado nuevo nazca con un token QR único de fotocheck
+		if (this.codigoQr == null || this.codigoQr.isBlank()) {
+			this.codigoQr = UUID.randomUUID().toString();
+		}
+	}
 
 	 // Calculado — no es columna
     public boolean isTieneAccesoSistema() {
@@ -77,6 +90,14 @@ public class Empleado {
     // Nombre completo — útil en vistas
     public String getNombreCompleto() {
         return nombres + " " + apellidos;
+    }
+
+    // Payload estándar para renderizado y lectura QR (web e iOS)
+    public String getQrPayload() {
+        if (this.codigoQr == null || this.codigoQr.isBlank()) {
+            return null;
+        }
+        return "CP2:" + this.codigoQr;
     }
     
 	

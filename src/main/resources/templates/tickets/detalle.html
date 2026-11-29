@@ -76,7 +76,7 @@
                             </div>
                             <div>
                                 <p class="text-xs text-gray-500 font-semibold uppercase">Empleado Reportante</p>
-                                <p class="text-sm font-semibold text-gray-900" th:text="${ticket.registroDiario.asignacion.empleado.nombreCompleto}"></p>
+                                <p class="text-sm font-semibold text-gray-900" th:text="${ticket.registroDiario.empleadoEfectivo.nombreCompleto}"></p>
                             </div>
                         </div>
 
@@ -99,15 +99,15 @@
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
                             <div>
                                 <p class="text-xs text-gray-500 font-semibold uppercase">Fecha Jornada</p>
-                                <p class="text-sm font-semibold text-gray-900" th:text="${#temporals.format(ticket.registroDiario.asignacion.fecha, 'dd/MM/yyyy')}"></p>
+                                <p class="text-sm font-semibold text-gray-900" th:text="${#temporals.format(ticket.registroDiario.fechaEfectiva, 'dd/MM/yyyy')}"></p>
                             </div>
                             <div>
                                 <p class="text-xs text-gray-500 font-semibold uppercase">Proyecto</p>
-                                <p class="text-sm font-semibold text-gray-900" th:text="${ticket.registroDiario.asignacion.proyecto.nombre}"></p>
+                                <p class="text-sm font-semibold text-gray-900" th:text="${ticket.registroDiario.nombreProyectoEfectivo}"></p>
                             </div>
                             <div>
                                 <p class="text-xs text-gray-500 font-semibold uppercase">Tarea Asignada</p>
-                                <p class="text-sm font-semibold text-gray-900" th:text="${ticket.registroDiario.asignacion.tarea != null ? ticket.registroDiario.asignacion.tarea.nombre : 'Sin Tarea'}"></p>
+                                <p class="text-sm font-semibold text-gray-900" th:text="${ticket.registroDiario.nombreTareaEfectiva}"></p>
                             </div>
                             <div>
                                 <p class="text-xs text-gray-500 font-semibold uppercase">Hora Entrada</p>

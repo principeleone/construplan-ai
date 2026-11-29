@@ -71,7 +71,7 @@
                             <option value="" disabled selected>-- Seleccione el registro de asistencia --</option>
                             <option th:each="reg : ${registros}" 
                                     th:value="${reg.idRegistro}"
-                                    th:text="${#temporals.format(reg.asignacion.fecha, 'dd/MM/yyyy')} + ' — Tarea: ' + ${reg.asignacion.tarea != null ? reg.asignacion.tarea.nombre : 'Sin Tarea'} + ' (H. Base: ' + ${reg.horasBase != null ? reg.horasBase : '0.0'} + ' / H. Extra: ' + ${reg.horasExtra != null ? reg.horasExtra : '0.0'} + ')'">
+                                    th:text="${#temporals.format(reg.fechaEfectiva, 'dd/MM/yyyy')} + ' — Tarea: ' + ${reg.nombreTareaEfectiva} + ' (H. Base: ' + ${reg.horasBase != null ? reg.horasBase : '0.0'} + ' / H. Extra: ' + ${reg.horasExtra != null ? reg.horasExtra : '0.0'} + ')'">
                             </option>
                         </select>
                         <p class="text-xs text-gray-500 mt-1.5">

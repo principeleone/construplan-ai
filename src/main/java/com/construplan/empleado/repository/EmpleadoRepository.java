@@ -36,4 +36,10 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Integer> {
     // contarEmpleadosSinUsuario / contarEmpleadosConUsuario
     long countByUsuarioIsNull();
     long countByUsuarioIsNotNull();
+
+    // Búsqueda por token QR único de fotocheck
+    Optional<Empleado> findByCodigoQr(String codigoQr);
+
+    // Empleados pendientes de backfill QR
+    List<Empleado> findByCodigoQrIsNull();
 }

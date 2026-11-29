@@ -87,6 +87,7 @@
                             <option value="OFICINA">Ingeniero de Oficina</option>
                             <option value="CAMPO">Ingeniero de Campo</option>
                             <option value="EMPLEADO">Empleado</option>
+                            <option value="PORTERO">Portero</option>
                         </select>
                     </div>
                     <div>
@@ -142,7 +143,8 @@
                                       th:classappend="${u.rol.name() == 'ADMIN'} ? 'bg-red-100 text-red-800' :
                                                       (${u.rol.name() == 'OFICINA'} ? 'bg-purple-100 text-purple-800' :
                                                       (${u.rol.name() == 'CAMPO'} ? 'bg-yellow-100 text-yellow-800' :
-                                                      'bg-blue-100 text-blue-800'))"
+                                                      (${u.rol.name() == 'PORTERO'} ? 'bg-emerald-100 text-emerald-800' :
+                                                      'bg-blue-100 text-blue-800')))"
                                       class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
                                 </span>
                             </td>

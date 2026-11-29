@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Garita QR - ConstruPlan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#004E89',
+                        secondary: '#FF6B35',
+                        accent: '#FFD23F',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/navbar :: navbar('escaner')}"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
+
+        <!-- Cabecera -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Control de Ingreso y Salida (Portería)</h1>
+                <p class="text-sm text-gray-600 mt-1">
+                    Escanee el fotocheck QR del trabajador o ingrese su DNI manualmente para registrar su jornada.
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold bg-blue-50 text-primary border border-blue-100">
+                    📅 <span class="ml-1.5" th:text="${#temporals.format(summary.date, 'dd/MM/yyyy')}"></span>
+                </span>
+                <a th:href="@{/portero/asistencia-hoy}"
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm">
+                    Ver listado completo →
+                </a>
+            </div>
+        </div>
+
+        <!-- KPIs del día -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                <p class="text-xs font-semibold uppercase text-gray-500">Total Hoy</p>
+                <p id="kpiTotal" class="text-2xl font-bold text-gray-900 mt-1" th:text="${summary.totalRegistered}">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-emerald-200 p-4">
+                <p class="text-xs font-semibold uppercase text-emerald-700">En Obra (Turno Activo)</p>
+                <p id="kpiInShift" class="text-2xl font-bold text-emerald-600 mt-1" th:text="${summary.inShift}">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-blue-200 p-4">
+                <p class="text-xs font-semibold uppercase text-blue-700">Jornadas Completas</p>
+                <p id="kpiCompleted" class="text-2xl font-bold text-primary mt-1" th:text="${summary.completed}">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-amber-200 p-4">
+                <p class="text-xs font-semibold uppercase text-amber-700">Sin Tarea Asignada</p>
+                <p id="kpiWithoutTask" class="text-2xl font-bold text-amber-600 mt-1" th:text="${summary.withoutTask}">0</p>
+            </div>
+        </div>
+
+        <!-- Zona principal: Escáner + Resultado -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+
+            <!-- Columna Izquierda: Cámara QR y Respaldo Manual -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-bold text-gray-900">Escáner QR de Cámara</h2>
+                        <span id="scannerBadge" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600">
+                            Inactivo
+                        </span>
+                    </div>
+
+                    <!-- Selector de modo -->
+                    <div class="mb-4">
+                        <label for="scanMode" class="block text-xs font-semibold uppercase text-gray-500 mb-1.5">
+                            Modo de Marcación
+                        </label>
+                        <select id="scanMode"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-primary">
+                            <option value="AUTO">Automático (Detecta Entrada o Salida)</option>
+                            <option value="ENTRADA">Forzar Solo Entrada</option>
+                            <option value="SALIDA">Forzar Solo Salida</option>
+                        </select>
+                    </div>
+
+                    <!-- Contenedor de video QR -->
+                    <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-gray-900 min-h-[260px] flex items-center justify-center text-gray-400 text-sm">
+                        Presione "Iniciar Cámara" para escanear
+                    </div>
+
+                    <div class="mt-4 flex gap-3">
+                        <button type="button" id="btnStartCam" onclick="iniciarCamara()"
+                                class="flex-1 px-4 py-2.5 bg-primary text-white rounded-xl text-sm font-bold hover:bg-blue-800 transition">
+                            Iniciar Cámara
+                        </button>
+                        <button type="button" id="btnStopCam" onclick="detenerCamara()" disabled
+                                class="px-4 py-2.5 bg-gray-200 text-gray-700 rounded-xl text-sm font-semibold hover:bg-gray-300 transition disabled:opacity-50">
+                            Detener
+                        </button>
+                    </div>
+                    <p class="mt-2 text-xs text-gray-500">
+                        Nota: El navegador solicita permisos de cámara (requiere localhost o HTTPS en dispositivos móviles).
+                    </p>
+                </div>
+
+                <!-- Respaldo manual por DNI o código -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+                    <h2 class="text-base font-bold text-gray-900 mb-1">Registro Manual de Respaldo</h2>
+                    <p class="text-xs text-gray-500 mb-4">Úselo si el fotocheck QR está dañado o si usa un lector USB tipo teclado.</p>
+
+                    <form onsubmit="enviarManual(event)" class="space-y-3">
+                        <div>
+                            <label for="manualInput" class="block text-xs font-semibold uppercase text-gray-500 mb-1">
+                                DNI (8 dígitos) o Código QR
+                            </label>
+                            <input type="text" id="manualInput" placeholder="Ej: 12345678 o CP2:..."
+                                   class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                        </div>
+                        <button type="submit"
+                                class="w-full px-4 py-2.5 bg-secondary text-white rounded-xl text-sm font-bold hover:bg-orange-600 transition">
+                            Registrar Marcación Manual
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Resultado del último escaneo + Últimos registros -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Tarjeta de Resultado -->
+                <div id="resultCard" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                    <div id="resultPlaceholder" class="text-center py-8 text-gray-400">
+                        <svg class="w-14 h-14 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                  d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                        </svg>
+                        <p class="text-base font-semibold text-gray-600">Esperando lectura de fotocheck QR...</p>
+                        <p class="text-xs mt-1">Aquí aparecerá la confirmación de ingreso o salida y cualquier alerta de asignación.</p>
+                    </div>
+                    <div id="resultContent" class="hidden space-y-4"></div>
+                </div>
+
+                <!-- Últimas marcaciones del día -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+                        <h3 class="text-base font-bold text-gray-900">Últimas Marcaciones de Hoy</h3>
+                        <button type="button" onclick="refrescarResumen()"
+                                class="text-xs font-semibold text-primary hover:underline">
+                            Actualizar lista
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase">Empleado</th>
+                                    <th class="px-4 py-2.5 text-center text-xs font-semibold text-gray-500 uppercase">Ingreso</th>
+                                    <th class="px-4 py-2.5 text-center text-xs font-semibold text-gray-500 uppercase">Salida</th>
+                                    <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase">Tarea / Proyecto</th>
+                                    <th class="px-4 py-2.5 text-center text-xs font-semibold text-gray-500 uppercase">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentTableBody" class="divide-y divide-gray-100 bg-white">
+                                <tr th:each="item, iter : ${summary.records}" th:if="${iter.index < 8}">
+                                    <td class="px-4 py-3">
+                                        <p class="text-sm font-semibold text-gray-900" th:text="${item.employeeName}"></p>
+                                        <p class="text-xs text-gray-500" th:text="'DNI: ' + ${item.dni}"></p>
+                                    </td>
+                                    <td class="px-4 py-3 text-center text-sm text-gray-800" th:text="${item.entryTime != null ? item.entryTime : '—'}"></td>
+                                    <td class="px-4 py-3 text-center text-sm text-gray-800" th:text="${item.exitTime != null ? item.exitTime : '—'}"></td>
+                                    <td class="px-4 py-3 text-xs">
+                                        <span th:if="${item.hasAssignedTask}" class="text-gray-700 font-medium"
+                                              th:text="${item.projectName} + ' · ' + ${item.taskName}"></span>
+                                        <span th:unless="${item.hasAssignedTask}"
+                                              class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                                            Sin tarea · Ir a Monitor
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <span th:if="${item.status == 'EN_TURNO'}"
+                                              class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">En obra</span>
+                                        <span th:if="${item.status == 'COMPLETADO'}"
+                                              class="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Completo</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(summary.records)}">
+                                    <td colspan="5" class="px-4 py-8 text-center text-sm text-gray-400">
+                                        Aún no se registran marcaciones el día de hoy.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:inline="javascript">
+        const csrfToken  = /*[[${_csrf.token}]]*/ '';
+        const csrfHeader = /*[[${_csrf.headerName}]]*/ '';
+
+        let html5QrCode = null;
+        let scanPaused = false;
+        let isProcessing = false;
+
+        function reproducirTono(tipo) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = tipo === 'error' ? 'sawtooth' : 'sine';
+                osc.frequency.value = tipo === 'warning' ? 520 : (tipo === 'error' ? 240 : 880);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                osc.start();
+                osc.stop(ctx.currentTime + (tipo === 'warning' ? 0.35 : 0.18));
+            } catch (_) {}
+        }
+
+        function iniciarCamara() {
+            if (typeof Html5Qrcode === 'undefined') {
+                mostrarError('No se pudo cargar la librería de escaneo QR. Use el registro manual por DNI.');
+                return;
+            }
+            html5QrCode = new Html5Qrcode('qr-reader');
+            Html5Qrcode.getCameras().then(devices => {
+                if (!devices || devices.length === 0) {
+                    mostrarError('No se detectó ninguna cámara disponible en este dispositivo.');
+                    return;
+                }
+                const backCamera = devices.find(d => /back|rear|trasera|environment/i.test(d.label)) || devices[devices.length - 1];
+                return html5QrCode.start(
+                    backCamera.id,
+                    { fps: 10, qrbox: { width: 230, height: 230 } },
+                    (decodedText) => {
+                        if (scanPaused || isProcessing) return;
+                        scanPaused = true;
+                        enviarMarcacion({ qrCode: decodedText, source: 'QR_PORTERO' });
+                        setTimeout(() => { scanPaused = false; }, 3500);
+                    },
+                    () => {}
+                );
+            }).then(() => {
+                document.getElementById('btnStartCam').disabled = true;
+                document.getElementById('btnStopCam').disabled = false;
+                const badge = document.getElementById('scannerBadge');
+                badge.textContent = 'Cámara activa';
+                badge.className = 'px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700';
+            }).catch(err => {
+                mostrarError('No fue posible iniciar la cámara: ' + err);
+            });
+        }
+
+        function detenerCamara() {
+            if (!html5QrCode) return;
+            html5QrCode.stop().then(() => {
+                html5QrCode.clear();
+                document.getElementById('btnStartCam').disabled = false;
+                document.getElementById('btnStopCam').disabled = true;
+                const badge = document.getElementById('scannerBadge');
+                badge.textContent = 'Inactivo';
+                badge.className = 'px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600';
+            }).catch(() => {});
+        }
+
+        function enviarManual(event) {
+            event.preventDefault();
+            const input = document.getElementById('manualInput');
+            const value = input.value.trim();
+            if (!value) return;
+
+            const isDni = /^\d{8}$/.test(value);
+            const payload = isDni
+                ? { dni: value, source: 'MANUAL_PORTERO' }
+                : { qrCode: value, source: 'QR_PORTERO' };
+
+            enviarMarcacion(payload).then(() => {
+                input.value = '';
+                input.focus();
+            });
+        }
+
+        function enviarMarcacion(payload) {
+            if (isProcessing) return Promise.resolve();
+            isProcessing = true;
+            payload.mode = document.getElementById('scanMode').value || 'AUTO';
+
+            return fetch('/portero/api/escanear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    [csrfHeader]: csrfToken
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(async res => {
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    mostrarResultadoExito(data);
+                    reproducirTono(data.hasAssignedTask ? 'ok' : 'warning');
+                    refrescarResumen();
+                } else {
+                    mostrarError(data.message || 'No se pudo procesar la marcación.');
+                    reproducirTono('error');
+                }
+            })
+            .catch(() => {
+                mostrarError('Error de conexión con el servidor.');
+                reproducirTono('error');
+            })
+            .finally(() => {
+                isProcessing = false;
+            });
+        }
+
+        function mostrarResultadoExito(data) {
+            document.getElementById('resultPlaceholder').classList.add('hidden');
+            const container = document.getElementById('resultContent');
+            container.classList.remove('hidden');
+
+            const isEntry = data.action === 'ENTRADA';
+            const badgeClass = isEntry ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-blue-100 text-blue-800 border-blue-300';
+            const badgeTitle = isEntry ? 'INGRESO REGISTRADO' : 'SALIDA REGISTRADA';
+
+            let warningHtml = '';
+            if (!data.hasAssignedTask) {
+                warningHtml = `
+                    <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-4">
+                        <div class="flex items-start gap-3">
+                            <span class="text-2xl leading-none">⚠️</span>
+                            <div>
+                                <p class="text-sm font-extrabold text-amber-900 uppercase">
+                                    Sin tarea asignada — Indicar acercarse a su MONITOR a cargo
+                                </p>
+                                <p class="text-sm text-amber-800 mt-1">${escapeHtml(data.warningMessage || '')}</p>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            const hoursHtml = !isEntry && data.baseHours != null
+                ? `<div class="text-xs text-gray-600 mt-2">Horas base: <strong>${data.baseHours}</strong> h · Horas extra: <strong>${data.extraHours || 0}</strong> h</div>`
+                : '';
+
+            container.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badgeClass}">${badgeTitle}</span>
+                    <span class="text-lg font-black text-gray-900">${escapeHtml(data.timestamp)}</span>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-gray-900">${escapeHtml(data.employee.fullName)}</p>
+                    <p class="text-sm text-gray-600 mt-0.5">DNI: <strong>${escapeHtml(data.employee.dni)}</strong> · Categoría: <strong>${escapeHtml(data.employee.category)}</strong></p>
+                    <p class="text-sm text-primary font-semibold mt-2">${escapeHtml(data.message)}</p>
+                    <div class="mt-2 text-xs text-gray-600">
+                        Proyecto: <strong>${escapeHtml(data.projectName)}</strong> · Tarea: <strong>${escapeHtml(data.taskName)}</strong>
+                    </div>
+                    ${hoursHtml}
+                </div>
+                ${warningHtml}
+            `;
+        }
+
+        function mostrarError(mensaje) {
+            document.getElementById('resultPlaceholder').classList.add('hidden');
+            const container = document.getElementById('resultContent');
+            container.classList.remove('hidden');
+            container.innerHTML = `
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-xl">
+                    <p class="text-sm font-bold text-red-800">No se pudo registrar la marcación</p>
+                    <p class="text-sm text-red-700 mt-1">${escapeHtml(mensaje)}</p>
+                </div>
+            `;
+        }
+
+        function refrescarResumen() {
+            fetch('/portero/api/hoy')
+                .then(r => r.json())
+                .then(summary => {
+                    document.getElementById('kpiTotal').textContent = summary.totalRegistered;
+                    document.getElementById('kpiInShift').textContent = summary.inShift;
+                    document.getElementById('kpiCompleted').textContent = summary.completed;
+                    document.getElementById('kpiWithoutTask').textContent = summary.withoutTask;
+
+                    const tbody = document.getElementById('recentTableBody');
+                    const rows = (summary.records || []).slice(0, 8);
+                    if (rows.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-sm text-gray-400">Aún no se registran marcaciones el día de hoy.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = rows.map(item => `
+                        <tr>
+                            <td class="px-4 py-3">
+                                <p class="text-sm font-semibold text-gray-900">${escapeHtml(item.employeeName)}</p>
+                                <p class="text-xs text-gray-500">DNI: ${escapeHtml(item.dni)}</p>
+                            </td>
+                            <td class="px-4 py-3 text-center text-sm text-gray-800">${escapeHtml(item.entryTime || '—')}</td>
+                            <td class="px-4 py-3 text-center text-sm text-gray-800">${escapeHtml(item.exitTime || '—')}</td>
+                            <td class="px-4 py-3 text-xs">
+                                ${item.hasAssignedTask
+                                    ? `<span class="text-gray-700 font-medium">${escapeHtml(item.projectName)} · ${escapeHtml(item.taskName)}</span>`
+                                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Sin tarea · Ir a Monitor</span>`}
+                            </td>
+                            <td class="px-4 py-3 text-center">
+                                ${item.status === 'EN_TURNO'
+                                    ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">En obra</span>'
+                                    : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Completo</span>'}
+                            </td>
+                        </tr>
+                    `).join('');
+                })
+                .catch(() => {});
+        }
+
+        function escapeHtml(text) {
+            if (text == null) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

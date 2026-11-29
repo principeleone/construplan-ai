@@ -63,8 +63,8 @@ public class TicketService {
      * Se realiza para reflejar con precisión las alertas en el dashboard del empleado.
      */
     public long getOpenTicketCountByEmployee(int idEmpleado) {
-        return ticketRepository.countByEstadoAndRegistroDiario_Asignacion_Empleado_IdEmpleado(EstadoTicket.ABIERTO, idEmpleado)
-             + ticketRepository.countByEstadoAndRegistroDiario_Asignacion_Empleado_IdEmpleado(EstadoTicket.EN_REVISION, idEmpleado);
+        return ticketRepository.countOpenByEstadoAndEmpleado(EstadoTicket.ABIERTO, idEmpleado)
+             + ticketRepository.countOpenByEstadoAndEmpleado(EstadoTicket.EN_REVISION, idEmpleado);
     }
 
     /**

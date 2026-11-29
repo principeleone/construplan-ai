@@ -20,6 +20,7 @@ import com.construplan.admin.service.UsuarioService;
 import com.construplan.empleado.model.entity.Categoria;
 import com.construplan.empleado.model.entity.Empleado;
 import com.construplan.empleado.service.EmpleadoService;
+import com.construplan.portero.service.QrCodeService;
 
 @Controller
 @RequestMapping("/admin")
@@ -36,6 +37,9 @@ public class AdminController {
 
 	 @Autowired
 	    private SystemConfigurationService systemConfigurationService;
+
+	 @Autowired
+	    private QrCodeService qrCodeService;
 	 
 	@GetMapping("/dashboard") 
 	public String dashboard(  Authentication authentication,            Model model) { 
@@ -61,6 +65,9 @@ public class AdminController {
 
         model.addAttribute("countAdmin",
                 usuarios.stream().filter(u -> u.getRol().name().equals("ADMIN")).count());
+
+        model.addAttribute("countPortero",
+                usuarios.stream().filter(u -> u.getRol().name().equals("PORTERO")).count());
 
 		return "admin/dashboard"; 
 	}
@@ -243,6 +250,39 @@ public class AdminController {
 				redirectAttrs.addFlashAttribute("error", e.getMessage());
 			}
 			return "redirect:/admin/empleados";
+		}
+
+		// ─── Fotocheck QR de Empleados ────────────────────────────────────────────
+
+		/**
+		 * Muestra la vista imprimible del fotocheck con el código QR único del empleado.
+		 */
+		@GetMapping("/empleados/{id}/fotocheck")
+		public String showEmployeeBadge(@PathVariable int id, Model model, RedirectAttributes redirectAttrs) {
+			try {
+				Empleado employee = empleadoService.obtenerPorId(id);
+				employee = qrCodeService.ensureEmployeeQrCode(employee);
+				model.addAttribute("empleado", employee);
+				model.addAttribute("qrPayload", employee.getQrPayload());
+				return "admin/fotocheck";
+			} catch (Exception e) {
+				redirectAttrs.addFlashAttribute("error", e.getMessage());
+				return "redirect:/admin/empleados";
+			}
+		}
+
+		/**
+		 * Regenera el token QR del empleado en caso de pérdida o extravío del fotocheck.
+		 */
+		@PostMapping("/empleados/{id}/regenerar-qr")
+		public String regenerateEmployeeQr(@PathVariable int id, RedirectAttributes redirectAttrs) {
+			try {
+				qrCodeService.regenerateQrCode(id);
+				redirectAttrs.addFlashAttribute("mensaje", "Código QR regenerado exitosamente. El fotocheck anterior quedó invalidado.");
+			} catch (Exception e) {
+				redirectAttrs.addFlashAttribute("error", "No se pudo regenerar el QR: " + e.getMessage());
+			}
+			return "redirect:/admin/empleados/" + id + "/fotocheck";
 		}
 
 		// ─── Configuración Global del Sistema ─────────────────────────────────────

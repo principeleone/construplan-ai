@@ -74,9 +74,29 @@
 						     th:classappend="${active == 'validaciones'} ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100'"
 						     class="px-3 py-2 rounded-md text-sm font-medium">Validaciones</a>
 
+						 <a th:href="@{/campo/alertas}"
+						     th:classappend="${active == 'alertas'} ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100'"
+						     class="px-3 py-2 rounded-md text-sm font-medium inline-flex items-center gap-1.5">
+						     Alertas
+						     <span th:if="${alertasCampoPendientes != null and alertasCampoPendientes > 0}"
+						           th:text="${alertasCampoPendientes}"
+						           class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white"></span>
+						 </a>
+
 						 <a th:href="@{/tickets}"
                            th:classappend="${active == 'tickets'} ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100'"
                            class="px-3 py-2 rounded-md text-sm font-medium">Tickets</a>
+                    </th:block>
+
+                    <!-- ── PORTERO ── -->
+                    <th:block sec:authorize="hasAuthority('ROLE_PORTERO')">
+                        <a th:href="@{/portero/escaner}"
+                           th:classappend="${active == 'escaner'} ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100'"
+                           class="px-3 py-2 rounded-md text-sm font-medium">Escáner QR</a>
+
+                        <a th:href="@{/portero/asistencia-hoy}"
+                           th:classappend="${active == 'asistencia'} ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100'"
+                           class="px-3 py-2 rounded-md text-sm font-medium">Asistencia de Hoy</a>
                     </th:block>
 
                     <!-- ── OFICINA ── -->

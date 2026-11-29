@@ -84,7 +84,8 @@
                             <option value="">Seleccione un empleado</option>
                             <option th:each="e : ${empleados}"
                                     th:value="${e.idEmpleado}"
-                                    th:text="${e.nombres + ' ' + e.apellidos + ' (DNI: ' + e.dni + ')'}">
+                                    th:text="${e.nombres + ' ' + e.apellidos + ' (DNI: ' + e.dni + ')'}"
+                                    th:selected="${selectedEmpleadoId != null and selectedEmpleadoId == e.idEmpleado}">
                             </option>
                         </select>
                     </div>
@@ -139,7 +140,7 @@
                            id="fecha"
                            name="fecha"
                            required
-                           th:value="${asignacion != null} ? ${asignacion.fecha} : ''"
+                           th:value="${asignacion != null} ? ${asignacion.fecha} : ${selectedFecha}"
                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition">
                 </div>
 

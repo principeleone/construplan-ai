@@ -174,7 +174,7 @@
 		                        <!-- Filas con datos -->
 		                        <tr th:each="r : ${ultimosRegistros}" class="hover:bg-gray-50">
 		                            <td class="px-6 py-4 text-sm text-gray-900"
-		                                th:text="${r.asignacion.fecha}"></td>
+		                                th:text="${r.fechaEfectiva}"></td>
 		                            <td class="px-6 py-4 text-sm text-gray-900"
 		                                th:text="${r.horaInicio != null ? r.horaInicio : '-'}"></td>
 		                            <td class="px-6 py-4 text-sm text-gray-900"

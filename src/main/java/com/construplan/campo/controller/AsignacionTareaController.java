@@ -58,11 +58,15 @@ public class AsignacionTareaController {
 
 	    // ── GET /campo/asignaciones/nueva ─────────────────────────────────────────
 	    @GetMapping("/nueva")
-	    public String formularioCrear(Model model) {
+	    public String formularioCrear(@RequestParam(required = false) Integer idEmpleado,
+	                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+	                                  Model model) {
 	        model.addAttribute("empleados",  empleadoService.listarActivos());
 	        model.addAttribute("metas",      metaService.listarTodas());
 	        model.addAttribute("proyectos",  proyectoService.listarTodos());
 	        model.addAttribute("modalidades", Modalidad.values());
+	        model.addAttribute("selectedEmpleadoId", idEmpleado);
+	        model.addAttribute("selectedFecha", fecha != null ? fecha : LocalDate.now());
 	        model.addAttribute("action",     "create");
 	        return "campo/asignacion-form";
 	    }

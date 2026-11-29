@@ -23,22 +23,21 @@ public interface TicketRepository extends JpaRepository<Ticket, Integer> {
      * Realiza un fetch join de la relación hasta el empleado para mostrar los datos en
      * los listados administrativos eficientemente.
      */
-    @Query("SELECT t FROM Ticket t JOIN FETCH t.registroDiario rd JOIN FETCH rd.asignacion a JOIN FETCH a.empleado e ORDER BY t.fechaCreacion DESC")
+    @Query("SELECT t FROM Ticket t JOIN FETCH t.registroDiario rd LEFT JOIN FETCH rd.asignacion a LEFT JOIN FETCH a.empleado LEFT JOIN FETCH rd.empleado ORDER BY t.fechaCreacion DESC")
     List<Ticket> findAllWithRegistroOrderByFechaCreacionDesc();
 
     /**
      * Recupera los tickets de un empleado específico usando fetch joins para
      * optimizar la renderización de la lista del empleado.
      */
-    @Query("SELECT t FROM Ticket t JOIN FETCH t.registroDiario rd JOIN FETCH rd.asignacion a JOIN FETCH a.empleado e WHERE e.idEmpleado = :idEmpleado ORDER BY t.fechaCreacion DESC")
+    @Query("SELECT t FROM Ticket t JOIN FETCH t.registroDiario rd LEFT JOIN FETCH rd.asignacion a LEFT JOIN FETCH a.empleado ae LEFT JOIN FETCH rd.empleado e WHERE (ae.idEmpleado = :idEmpleado OR e.idEmpleado = :idEmpleado) ORDER BY t.fechaCreacion DESC")
     List<Ticket> findByEmpleadoIdWithRegistroOrderByFechaCreacionDesc(@Param("idEmpleado") int idEmpleado);
 
     /**
      * Recupera todos los tickets que no están resueltos (abiertos o en revisión)
-     * Recupera todos los tickets que no tienen un estado específico (ej. RESUELTO)
      * para la bandeja de gestión de Ingenieros de Campo.
      */
-    @Query("SELECT t FROM Ticket t JOIN FETCH t.registroDiario rd JOIN FETCH rd.asignacion a JOIN FETCH a.empleado e WHERE t.estado <> :estado ORDER BY t.fechaCreacion DESC")
+    @Query("SELECT t FROM Ticket t JOIN FETCH t.registroDiario rd LEFT JOIN FETCH rd.asignacion a LEFT JOIN FETCH a.empleado LEFT JOIN FETCH rd.empleado WHERE t.estado <> :estado ORDER BY t.fechaCreacion DESC")
     List<Ticket> findByEstadoNotWithRegistroOrderByFechaCreacionDesc(@Param("estado") EstadoTicket estado);
     /**
      * Cuenta cuántos tickets hay en un estado específico de forma global.
@@ -50,5 +49,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Integer> {
      * Cuenta cuántos tickets de un estado específico posee un empleado.
      * Principalmente usado en el dashboard de empleado para indicar inconformidades pendientes.
      */
-    long countByEstadoAndRegistroDiario_Asignacion_Empleado_IdEmpleado(EstadoTicket estado, int idEmpleado);
+    @Query("SELECT COUNT(t) FROM Ticket t JOIN t.registroDiario rd LEFT JOIN rd.asignacion a LEFT JOIN a.empleado ae LEFT JOIN rd.empleado e WHERE t.estado = :estado AND (ae.idEmpleado = :idEmpleado OR e.idEmpleado = :idEmpleado)")
+    long countOpenByEstadoAndEmpleado(@Param("estado") EstadoTicket estado, @Param("idEmpleado") int idEmpleado);
 }

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistencia de Hoy - Portería ConstruPlan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#004E89', secondary: '#FF6B35', accent: '#FFD23F' } } }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/navbar :: navbar('asistencia')}"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Asistencia de Hoy en Obra</h1>
+                <p class="text-sm text-gray-600 mt-1">
+                    Personal que registró entrada o salida el <span th:text="${#temporals.format(summary.date, 'dd/MM/yyyy')}"></span>.
+                </p>
+            </div>
+            <a th:href="@{/portero/escaner}"
+               class="inline-flex items-center px-4 py-2 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-blue-800 transition">
+                ← Volver al Escáner QR
+            </a>
+        </div>
+
+        <!-- Filtros -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6 flex flex-wrap items-center gap-4">
+            <input type="text" id="searchInput" placeholder="Buscar por nombre o DNI..."
+                   class="flex-1 min-w-[220px] px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            <select id="filterSelect" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <option value="ALL">Todos</option>
+                <option value="EN_TURNO">En obra (En turno)</option>
+                <option value="COMPLETADO">Jornada completa</option>
+                <option value="SIN_TAREA">Sin tarea asignada</option>
+            </select>
+        </div>
+
+        <!-- Tabla -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Empleado</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase">DNI</th>
+                            <th class="px-4 py-3 text-center text-xs font-semibold uppercase">Entrada</th>
+                            <th class="px-4 py-3 text-center text-xs font-semibold uppercase">Salida</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Proyecto / Tarea</th>
+                            <th class="px-4 py-3 text-center text-xs font-semibold uppercase">Método</th>
+                            <th class="px-4 py-3 text-center text-xs font-semibold uppercase">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 bg-white">
+                        <tr th:each="item : ${summary.records}" class="attendance-row hover:bg-gray-50"
+                            th:attr="data-search=${#strings.toLowerCase(item.employeeName + ' ' + item.dni)},
+                                     data-status=${item.status},
+                                     data-hastask=${item.hasAssignedTask}">
+                            <td class="px-4 py-3 text-sm font-semibold text-gray-900" th:text="${item.employeeName}"></td>
+                            <td class="px-4 py-3 text-sm text-gray-600" th:text="${item.dni}"></td>
+                            <td class="px-4 py-3 text-center text-sm font-medium text-gray-800" th:text="${item.entryTime != null ? item.entryTime : '—'}"></td>
+                            <td class="px-4 py-3 text-center text-sm font-medium text-gray-800" th:text="${item.exitTime != null ? item.exitTime : '—'}"></td>
+                            <td class="px-4 py-3 text-sm">
+                                <span th:if="${item.hasAssignedTask}" th:text="${item.projectName} + ' · ' + ${item.taskName}"></span>
+                                <span th:unless="${item.hasAssignedTask}"
+                                      class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                                    Sin tarea · Acercarse a MONITOR
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-center text-xs text-gray-500" th:text="${item.method}"></td>
+                            <td class="px-4 py-3 text-center">
+                                <span th:if="${item.status == 'EN_TURNO'}"
+                                      class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">En obra</span>
+                                <span th:if="${item.status == 'COMPLETADO'}"
+                                      class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Completo</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(summary.records)}">
+                            <td colspan="7" class="px-4 py-10 text-center text-sm text-gray-400">
+                                No existen marcaciones registradas para hoy.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const filterSelect = document.getElementById('filterSelect');
+
+        searchInput.addEventListener('input', applyFilters);
+        filterSelect.addEventListener('change', applyFilters);
+
+        function applyFilters() {
+            const text = searchInput.value.toLowerCase().trim();
+            const filter = filterSelect.value;
+
+            document.querySelectorAll('.attendance-row').forEach(row => {
+                const rowText = row.getAttribute('data-search') || '';
+                const rowStatus = row.getAttribute('data-status') || '';
+                const hasTask = row.getAttribute('data-hastask') === 'true';
+
+                const matchText = rowText.includes(text);
+                let matchFilter = true;
+                if (filter === 'EN_TURNO' || filter === 'COMPLETADO') {
+                    matchFilter = rowStatus === filter;
+                } else if (filter === 'SIN_TAREA') {
+                    matchFilter = !hasTask;
+                }
+
+                row.style.display = (matchText && matchFilter) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

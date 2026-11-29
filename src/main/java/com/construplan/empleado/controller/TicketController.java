@@ -171,8 +171,9 @@ public class TicketController {
             if (isEmpleado) {
                 String username = authentication.getName();
                 Optional<Empleado> optionalEmpleado = empleadoService.buscarOptionalPorUsername(username);
-                if (optionalEmpleado.isEmpty() || 
-                    optionalEmpleado.get().getIdEmpleado() != ticket.getRegistroDiario().getAsignacion().getEmpleado().getIdEmpleado()) {
+                if (optionalEmpleado.isEmpty() ||
+                    ticket.getRegistroDiario().getEmpleadoEfectivo() == null ||
+                    optionalEmpleado.get().getIdEmpleado() != ticket.getRegistroDiario().getEmpleadoEfectivo().getIdEmpleado()) {
                     redirectAttributes.addFlashAttribute("error", "No tienes acceso a este ticket.");
                     return "redirect:/tickets";
                 }

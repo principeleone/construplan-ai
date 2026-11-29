@@ -80,15 +80,15 @@
                         <tr th:each="r : ${registros}" class="fila-registro hover:bg-gray-50/50 transition duration-150" th:data-estado="${r.estado}">
                             <!-- Fecha -->
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900" 
-                                th:text="${#temporals.format(r.asignacion.fecha, 'dd/MM/yyyy')}">16/06/2026</td>
+                                th:text="${#temporals.format(r.fechaEfectiva, 'dd/MM/yyyy')}">16/06/2026</td>
                             
                             <!-- Proyecto -->
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 font-medium" 
-                                th:text="${r.asignacion.proyecto.nombre}">Obra Las Acacias</td>
+                                th:text="${r.nombreProyectoEfectivo}">Obra Las Acacias</td>
 
                             <!-- Actividad -->
                             <td class="px-6 py-4 text-sm text-gray-600" 
-                                th:text="${r.asignacion.meta.tarea.nombre}">Instalación de tuberías</td>
+                                th:text="${r.nombreTareaEfectiva}">Instalación de tuberías</td>
 
                             <!-- Entrada -->
                             <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-800" 

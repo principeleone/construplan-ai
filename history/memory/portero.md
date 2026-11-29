@@ -1,0 +1,8 @@
+# Portero & Control de Acceso QR — Business Rules
+
+- **QR Identity**: Each `Empleado` has a unique `codigoQr` (UUID) persisted in `empleado.codigo_qr`, auto-populated via `@PrePersist` and startup backfill (`QrCodeBackfillRunner`). External QR payload format is `CP2:<codigoQr>` (parser also accepts raw UUID for tolerance).
+- **Single Source of Truth (DRY)**: Both Web (`/portero/api/escanear`) and iOS (`/api/v1/portero/scan`) delegate to `GateAccessService.processScan`.
+- **Attendance Without Assigned Task**: If an active `Empleado` scans entry with no `AsignacionTarea` for today, `RegistroDiario` MUST still be recorded (`id_asignacion = NULL`, `id_empleado` and `fecha` populated directly). A `FieldAlert` (`alerta_campo`, status `PENDIENTE`) is created for `Ingeniero de Campo` (deduplicated per employee/day/pending), and the response displays the instruction for the worker to approach their **MONITOR a cargo**.
+- **Automatic Reconciliation**: When an `Ingeniero de Campo` creates an `AsignacionTarea` in `AsignacionTareaService.crearAsignacion`, any unassigned `RegistroDiario` for that employee and date is automatically linked (`setAsignacion`) and pending `FieldAlert` entries for that employee/date are marked `ATENDIDA`.
+- **Anti-Debounce Cooldown**: Configurable `construplan.portero.scan-cooldown-seconds` (default 120s) prevents accidental double-scans from immediately closing an entry shift.
+- **JPQL Null-Safety**: Queries on `RegistroDiario` must use explicit `LEFT JOIN r.asignacion a` and `LEFT JOIN a.empleado ae` instead of implicit path traversal so unassigned records are never filtered out.

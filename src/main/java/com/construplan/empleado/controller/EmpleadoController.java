@@ -28,6 +28,7 @@ import com.construplan.empleado.service.RegistroDiarioService;
 import com.construplan.empleado.service.TicketService;
 import com.construplan.oficina.model.entity.Planilla;
 import com.construplan.oficina.service.PlanillaService;
+import com.construplan.portero.service.QrCodeService;
 
 @Controller
 @RequestMapping("/empleado")
@@ -48,6 +49,9 @@ public class EmpleadoController {
     
     @Autowired
     private PlanillaService planillaService;
+
+    @Autowired
+    private QrCodeService qrCodeService;
 
     @GetMapping("/dashboard")
     public String dashboard(Authentication authentication, Model model) {
@@ -93,8 +97,10 @@ public class EmpleadoController {
 
      // Determinar si es primer registro o edición
         boolean esNuevoRegistro = optionalEmpleado.isEmpty();
+        Empleado empleado = optionalEmpleado.map(qrCodeService::ensureEmployeeQrCode).orElse(null);
         model.addAttribute("esNuevoRegistro", esNuevoRegistro);
-        model.addAttribute("empleado", optionalEmpleado.orElse(null));
+        model.addAttribute("empleado", empleado);
+        model.addAttribute("qrPayload", empleado != null ? empleado.getQrPayload() : null);
         return "empleado/perfil";
     }
 
