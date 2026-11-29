@@ -86,6 +86,25 @@
             </div>
         </div>
 
+        <!-- Alertas informativas de Auditoría IA (no bloquean el pago) -->
+        <div class="mb-6" th:if="${anomaliasPlanilla != null and !anomaliasPlanilla.isEmpty()}">
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-sm font-bold text-amber-900">✨ Alertas informativas de Auditoría IA</h3>
+                    <a th:href="@{/oficina/auditoria-ia}" class="text-xs font-semibold text-primary hover:underline">Ir al panel completo →</a>
+                </div>
+                <ul class="space-y-1.5 text-xs text-amber-900">
+                    <li th:each="anom : ${anomaliasPlanilla}" class="flex flex-wrap items-center gap-2">
+                        <span th:classappend="${anom.severity.name() == 'ALTA'} ? 'bg-red-100 text-red-800' : 'bg-amber-200 text-amber-900'"
+                              class="px-2 py-0.5 rounded-full font-extrabold"
+                              th:text="${anom.severity.name()}"></span>
+                        <strong th:text="${anom.title} + ':'"></strong>
+                        <span th:text="${anom.detail}"></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
         <!-- Grid Principal -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
             

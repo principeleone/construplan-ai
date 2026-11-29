@@ -28,6 +28,7 @@ import com.construplan.empleado.model.entity.Empleado;
 import com.construplan.empleado.model.entity.EstadoTicket;
 import com.construplan.empleado.service.EmpleadoService;
 import com.construplan.empleado.service.TicketService;
+import com.construplan.ia.service.AnomalyAuditService;
 import com.construplan.oficina.model.dto.OficinaDashboardDTO;
 import com.construplan.oficina.model.entity.EstadoPlanilla;
 import com.construplan.oficina.model.entity.PeriodoPago;
@@ -56,6 +57,9 @@ public class OficinaController {
 	    
 	    @Autowired
 	    private TicketService ticketService;
+
+	    @Autowired
+	    private AnomalyAuditService anomalyAuditService;
 	    
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
@@ -105,8 +109,13 @@ public class OficinaController {
                 .planillasRecientes(planillasRecientes)
                 .build();
 
-        // Se inyecta el DTO único al modelo
+        // Se inyecta el DTO único al modelo y el conteo rápido de anomalías estadísticas de alta prioridad
+        long anomaliasAltas = anomalyAuditService
+                .generateAuditReport(hoy.minusDays(14), hoy, false)
+                .getHighCount();
+
         model.addAttribute("dashboard", dashboard);
+        model.addAttribute("anomaliasAltas", anomaliasAltas);
 
         return "oficina/dashboard";
     }

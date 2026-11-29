@@ -46,7 +46,7 @@ public class GateAccessService {
     private static final String ACTION_ENTRY = "ENTRADA";
     private static final String ACTION_EXIT = "SALIDA";
     private static final String NO_TASK_WARNING =
-            "El empleado no tiene una tarea asignada para hoy. Por favor, indíquele que se acerque con su MONITOR a cargo. Se ha enviado un aviso al Ingeniero de Campo.";
+            "No tienes una tarea asignada para hoy. Por favor, acércate a tu MONITOR a cargo para que se te asigne tu tarea. Se ha enviado un aviso al Ingeniero de Campo.";
 
     private final EmpleadoRepository empleadoRepository;
     private final UsuarioRepository usuarioRepository;

@@ -148,7 +148,7 @@ class GateAccessServiceTest {
         assertFalse(response.isHasAssignedTask());
         assertTrue(response.isAlertSentToFieldEngineer());
         assertNotNull(response.getWarningMessage());
-        assertTrue(response.getWarningMessage().contains("MONITOR a cargo"));
+        assertTrue(response.getWarningMessage().contains("acércate a tu MONITOR a cargo para que se te asigne tu tarea"));
 
         ArgumentCaptor<RegistroDiario> captor = ArgumentCaptor.forClass(RegistroDiario.class);
         verify(registroDiarioRepository).save(captor.capture());

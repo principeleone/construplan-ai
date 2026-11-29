@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría IA de Asistencia y Planillas - ConstruPlan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#004E89', secondary: '#FF6B35', accent: '#FFD23F' } } }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen">
+
+    <div th:replace="~{fragments/navbar :: navbar('auditoria')}"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
+
+        <!-- Cabecera -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Auditoría IA de Anomalías</h1>
+                <p class="text-sm text-gray-600 mt-1">
+                    Análisis estadístico (Z-score y percentiles) y resumen ejecutivo para priorizar la revisión de asistencias y planillas.
+                </p>
+            </div>
+            <a th:href="@{/oficina/dashboard}"
+               class="px-4 py-2 bg-white border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 transition self-start">
+                ← Volver a Oficina
+            </a>
+        </div>
+
+        <!-- Filtros de rango -->
+        <form th:action="@{/oficina/auditoria-ia}" method="get"
+              class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-6 flex flex-wrap items-end gap-4">
+            <div>
+                <label for="desde" class="block text-xs font-semibold uppercase text-gray-500 mb-1">Desde</label>
+                <input type="date" id="desde" name="desde" th:value="${desde}"
+                       class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            </div>
+            <div>
+                <label for="hasta" class="block text-xs font-semibold uppercase text-gray-500 mb-1">Hasta</label>
+                <input type="date" id="hasta" name="hasta" th:value="${hasta}"
+                       class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            </div>
+            <div class="flex items-center gap-2 pb-2">
+                <input type="checkbox" id="conIa" name="conIa" value="true" th:checked="${conIa}"
+                       class="h-4 w-4 text-primary border-gray-300 rounded">
+                <label for="conIa" class="text-sm font-medium text-gray-700">Generar resumen con Gemini IA</label>
+            </div>
+            <button type="submit"
+                    class="px-5 py-2 bg-primary text-white rounded-xl text-sm font-bold hover:bg-blue-800 transition">
+                Ejecutar Auditoría
+            </button>
+        </form>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                <p class="text-xs font-semibold uppercase text-gray-500">Registros Analizados</p>
+                <p class="text-2xl font-bold text-gray-900 mt-1" th:text="${report.totalRecordsAnalyzed}">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                <p class="text-xs font-semibold uppercase text-gray-500">Planillas Analizadas</p>
+                <p class="text-2xl font-bold text-gray-900 mt-1" th:text="${report.totalPayrollsAnalyzed}">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-red-200 p-4">
+                <p class="text-xs font-semibold uppercase text-red-700">Prioridad ALTA</p>
+                <p class="text-2xl font-bold text-red-600 mt-1" th:text="${report.highCount}">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-amber-200 p-4">
+                <p class="text-xs font-semibold uppercase text-amber-700">Prioridad MEDIA</p>
+                <p class="text-2xl font-bold text-amber-600 mt-1" th:text="${report.mediumCount}">0</p>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-blue-200 p-4">
+                <p class="text-xs font-semibold uppercase text-blue-700">Prioridad BAJA</p>
+                <p class="text-2xl font-bold text-blue-600 mt-1" th:text="${report.lowCount}">0</p>
+            </div>
+        </div>
+
+        <!-- Resumen Ejecutivo IA -->
+        <div class="bg-gradient-to-r from-primary to-blue-900 rounded-2xl shadow-md p-6 text-white mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-lg font-bold flex items-center gap-2">
+                    <span>✨ Resumen Ejecutivo de Auditoría</span>
+                </h2>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 border border-white/20"
+                      th:text="${report.aiProvider}">Motor Estadístico</span>
+            </div>
+            <p class="text-sm text-blue-50 leading-relaxed whitespace-pre-line" th:text="${report.executiveSummary}"></p>
+            <p class="text-[11px] text-blue-200 mt-3">
+                Modo informativo: estas alertas ayudan a priorizar revisiones y no bloquean aprobaciones ni pagos.
+            </p>
+        </div>
+
+        <!-- Filtro de tabla en cliente -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4 flex flex-wrap gap-3 items-center"
+             th:if="${!report.findings.isEmpty()}">
+            <input type="text" id="searchFinding" placeholder="Filtrar por empleado o detalle..."
+                   class="flex-1 min-w-[220px] px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            <select id="filterSeverity" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <option value="">Todas las severidades</option>
+                <option value="ALTA">ALTA</option>
+                <option value="MEDIA">MEDIA</option>
+                <option value="BAJA">BAJA</option>
+            </select>
+            <select id="filterTarget" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <option value="">Asistencia y Planillas</option>
+                <option value="REGISTRO">Solo Asistencias</option>
+                <option value="PLANILLA">Solo Planillas</option>
+            </select>
+        </div>
+
+        <!-- Tabla de hallazgos -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden" th:if="${!report.findings.isEmpty()}">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th class="px-4 py-3 text-center text-xs font-semibold uppercase">Prioridad</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Origen / Categoría</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Empleado</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Fecha</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Hallazgo y Métrica</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase">Acción Sugerida</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 bg-white">
+                        <tr th:each="f : ${report.findings}" class="finding-row hover:bg-gray-50"
+                            th:attr="data-search=${#strings.toLowerCase(f.employeeName + ' ' + f.employeeDni + ' ' + f.detail + ' ' + f.category.displayName)},
+                                     data-severity=${f.severity.name()},
+                                     data-target=${f.targetType}">
+                            <td class="px-4 py-3 text-center whitespace-nowrap">
+                                <span th:if="${f.severity.name() == 'ALTA'}"
+                                      class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-800 border border-red-200">ALTA</span>
+                                <span th:if="${f.severity.name() == 'MEDIA'}"
+                                      class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200">MEDIA</span>
+                                <span th:if="${f.severity.name() == 'BAJA'}"
+                                      class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800 border border-blue-200">BAJA</span>
+                            </td>
+                            <td class="px-4 py-3 text-xs">
+                                <span class="font-bold text-gray-800 block" th:text="${f.category.displayName}"></span>
+                                <span class="text-gray-500" th:text="${f.targetType} + ' #' + ${f.targetId}"></span>
+                            </td>
+                            <td class="px-4 py-3 text-sm">
+                                <p class="font-semibold text-gray-900" th:text="${f.employeeName}"></p>
+                                <p class="text-xs text-gray-500" th:text="'DNI: ' + ${f.employeeDni}"></p>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-gray-700 whitespace-nowrap"
+                                th:text="${f.date != null ? #temporals.format(f.date, 'dd/MM/yyyy') : '—'}"></td>
+                            <td class="px-4 py-3 text-xs text-gray-700 max-w-md">
+                                <p class="font-bold text-gray-900" th:text="${f.title}"></p>
+                                <p class="mt-0.5" th:text="${f.detail}"></p>
+                                <div class="mt-1 flex flex-wrap gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold" th:text="${f.metricValue}"></span>
+                                    <span th:if="${f.zScore != null and f.zScore != 0}"
+                                          class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold"
+                                          th:text="'Z-score: ' + ${f.zScore}"></span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 text-xs text-gray-600 max-w-xs">
+                                <p th:text="${f.recommendedAction}"></p>
+                                <a th:if="${f.targetType == 'PLANILLA'}"
+                                   th:href="@{/oficina/planillas/detalle/{id}(id=${f.targetId})}"
+                                   class="inline-block mt-1.5 font-bold text-primary hover:underline">
+                                    Revisar planilla →
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div th:if="${report.findings.isEmpty()}" class="bg-white rounded-2xl shadow-sm p-12 text-center">
+            <h3 class="text-lg font-semibold text-gray-900">Sin anomalías detectadas en el rango</h3>
+            <p class="text-sm text-gray-500 mt-1">Todos los registros y planillas evaluados cumplen los parámetros esperados.</p>
+        </div>
+
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        const searchFinding = document.getElementById('searchFinding');
+        const filterSeverity = document.getElementById('filterSeverity');
+        const filterTarget = document.getElementById('filterTarget');
+
+        if (searchFinding) {
+            searchFinding.addEventListener('input', filterFindings);
+            filterSeverity.addEventListener('change', filterFindings);
+            filterTarget.addEventListener('change', filterFindings);
+        }
+
+        function filterFindings() {
+            const text = searchFinding.value.toLowerCase().trim();
+            const sev = filterSeverity.value;
+            const tgt = filterTarget.value;
+
+            document.querySelectorAll('.finding-row').forEach(row => {
+                const matchText = (row.getAttribute('data-search') || '').includes(text);
+                const matchSev = !sev || row.getAttribute('data-severity') === sev;
+                const matchTgt = !tgt || row.getAttribute('data-target') === tgt;
+                row.style.display = (matchText && matchSev && matchTgt) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

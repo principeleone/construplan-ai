@@ -15,6 +15,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.construplan.empleado.model.entity.EstadoRegistro;
 import com.construplan.empleado.model.entity.RegistroDiario;
 import com.construplan.empleado.service.RegistroDiarioService;
+import com.construplan.ia.model.AnomalySeverity;
+import com.construplan.ia.model.dto.AnomalyFindingDto;
+import com.construplan.ia.service.AnomalyAuditService;
 
 
 @Controller
@@ -24,14 +27,30 @@ public class ValidacionRegistrosController {
     @Autowired
     private RegistroDiarioService registroDiarioService;
 
+    @Autowired
+    private AnomalyAuditService anomalyAuditService;
+
     // Muestra la lista de registros pendientes de validación
     @GetMapping
     public String listarRegistrosPendientes(Model model) {
         List<RegistroDiario> registrosPendientes = registroDiarioService
                 .obtenerRegistrosPorEstado(EstadoRegistro.PENDIENTE);
 
+        var anomaliasPorRegistro = anomalyAuditService.analyzePendingFieldRecords(registrosPendientes);
+        long totalAnomaliasAltas = anomaliasPorRegistro.values().stream()
+                .flatMap(List::stream)
+                .filter(f -> f.getSeverity() == AnomalySeverity.ALTA)
+                .count();
+        long totalAnomaliasMedias = anomaliasPorRegistro.values().stream()
+                .flatMap(List::stream)
+                .filter(f -> f.getSeverity() == AnomalySeverity.MEDIA)
+                .count();
+
         model.addAttribute("registros", registrosPendientes);
         model.addAttribute("totalPendientes", registrosPendientes.size());
+        model.addAttribute("anomaliasPorRegistro", anomaliasPorRegistro);
+        model.addAttribute("totalAnomaliasAltas", totalAnomaliasAltas);
+        model.addAttribute("totalAnomaliasMedias", totalAnomaliasMedias);
 
         return "campo/validacion-registros";
     }

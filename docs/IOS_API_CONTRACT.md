@@ -88,10 +88,10 @@ Este documento define las puertas de integración listas en el backend para cons
       "extraHours": null,
       "alertSentToFieldEngineer": true,
       "message": "Ingreso registrado correctamente a las 07:32:14.",
-      "warningMessage": "El empleado no tiene una tarea asignada para hoy. Por favor, indíquele que se acerque con su MONITOR a cargo. Se ha enviado un aviso al Ingeniero de Campo."
+      "warningMessage": "No tienes una tarea asignada para hoy. Por favor, acércate a tu MONITOR a cargo para que se te asigne tu tarea. Se ha enviado un aviso al Ingeniero de Campo."
     }
     ```
-  - En la app iOS: cuando `hasAssignedTask == false`, mostrar una alerta visual destacada (color ámbar/naranja) con `warningMessage` para que el portero indique al trabajador acercarse con su **MONITOR a cargo**.
+  - En la app iOS: cuando `hasAssignedTask == false`, mostrar una alerta visual destacada (color ámbar/naranja) con `warningMessage` para que el trabajador se acerque a su **MONITOR a cargo** y reciba su tarea.
 
 - `GET /api/v1/portero/attendance/today`
   - Retorna el resumen y lista de marcaciones del día (`TodayAttendanceSummaryDto`).

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.construplan.empleado.service.EmpleadoService;
+import com.construplan.ia.service.AnomalyAuditService;
 import com.construplan.oficina.model.dto.WeeklySummaryDTO;
 import com.construplan.oficina.model.entity.EstadoPlanilla;
 import com.construplan.oficina.model.entity.Planilla;
@@ -32,6 +33,9 @@ public class PlanillaController {
 
     @Autowired
     private EmpleadoService empleadoService;
+
+    @Autowired
+    private AnomalyAuditService anomalyAuditService;
 
     /**
      * Lista todas las planillas generadas en el sistema.
@@ -111,6 +115,7 @@ public class PlanillaController {
         }
 
         model.addAttribute("planilla", payroll);
+        model.addAttribute("anomaliasPlanilla", anomalyAuditService.analyzeSinglePayroll(payroll));
         return "oficina/planillas/detalle";
     }
 

@@ -116,4 +116,18 @@ public interface RegistroDiarioRepository extends JpaRepository<RegistroDiario, 
        List<RegistroDiario> findUnassignedByEmployeeAndDate(
                      @Param("idEmpleado") int idEmpleado,
                      @Param("fecha") LocalDate fecha);
+
+       // Carga registros diarios en un rango de fechas con sus relaciones para análisis estadístico IA sin N+1
+       @Query("SELECT r FROM RegistroDiario r " +
+                     "LEFT JOIN FETCH r.asignacion a " +
+                     "LEFT JOIN FETCH a.empleado " +
+                     "LEFT JOIN FETCH a.proyecto " +
+                     "LEFT JOIN FETCH a.meta m " +
+                     "LEFT JOIN FETCH m.tarea " +
+                     "LEFT JOIN FETCH r.empleado " +
+                     "WHERE COALESCE(a.fecha, r.fecha) BETWEEN :inicio AND :fin " +
+                     "ORDER BY COALESCE(a.fecha, r.fecha) DESC, r.idRegistro DESC")
+       List<RegistroDiario> findAllInDateRangeWithDetails(
+                     @Param("inicio") LocalDate inicio,
+                     @Param("fin") LocalDate fin);
 }

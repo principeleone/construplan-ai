@@ -181,7 +181,7 @@
                                               th:text="${item.projectName} + ' · ' + ${item.taskName}"></span>
                                         <span th:unless="${item.hasAssignedTask}"
                                               class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                                            Sin tarea · Ir a Monitor
+                                            Sin tarea · Acércate a tu MONITOR
                                         </span>
                                     </td>
                                     <td class="px-4 py-3 text-center">
@@ -343,7 +343,7 @@
                             <span class="text-2xl leading-none">⚠️</span>
                             <div>
                                 <p class="text-sm font-extrabold text-amber-900 uppercase">
-                                    Sin tarea asignada — Indicar acercarse a su MONITOR a cargo
+                                    Por favor, acércate a tu MONITOR a cargo para que se te asigne tu tarea
                                 </p>
                                 <p class="text-sm text-amber-800 mt-1">${escapeHtml(data.warningMessage || '')}</p>
                             </div>
@@ -411,7 +411,7 @@
                             <td class="px-4 py-3 text-xs">
                                 ${item.hasAssignedTask
                                     ? `<span class="text-gray-700 font-medium">${escapeHtml(item.projectName)} · ${escapeHtml(item.taskName)}</span>`
-                                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Sin tarea · Ir a Monitor</span>`}
+                                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Sin tarea · Acércate a tu MONITOR</span>`}
                             </td>
                             <td class="px-4 py-3 text-center">
                                 ${item.status === 'EN_TURNO'

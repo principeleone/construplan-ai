@@ -55,6 +55,15 @@
             </div>
         </div>
 
+        <!-- Banner informativo de Auditoría IA -->
+        <div class="px-4 mb-4" th:if="${(totalAnomaliasAltas != null and totalAnomaliasAltas > 0) or (totalAnomaliasMedias != null and totalAnomaliasMedias > 0)}">
+            <div class="bg-amber-50 border-l-4 border-amber-500 px-4 py-3 rounded-lg text-sm text-amber-900">
+                ✨ <strong>Auditoría Estadística IA (informativo):</strong>
+                Se detectaron <strong th:text="${totalAnomaliasAltas}">0</strong> alerta(s) de prioridad <strong>ALTA</strong>
+                y <strong th:text="${totalAnomaliasMedias}">0</strong> de prioridad <strong>MEDIA</strong> en los registros pendientes. Revise el semáforo por fila antes de aprobar.
+            </div>
+        </div>
+
         <!-- Tabla de registros -->
         <div class="px-4" th:if="${!registros.isEmpty()}">
             <div class="bg-white shadow rounded-lg overflow-hidden">
@@ -72,6 +81,7 @@
                                 <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Hrs Base</th>
                                 <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Hrs Extra</th>
                                 <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Estado</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Auditoría IA</th>
                                 <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Acciones</th>
                             </tr>
                         </thead>
@@ -129,6 +139,22 @@
                                 <td class="px-4 py-3 whitespace-nowrap text-center">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                                         Pendiente
+                                    </span>
+                                </td>
+                                <!-- Auditoría IA (Semáforo informativo) -->
+                                <td class="px-4 py-3 text-xs max-w-xs"
+                                    th:with="hallazgos=${anomaliasPorRegistro != null ? anomaliasPorRegistro[registro.idRegistro] : null}">
+                                    <div th:if="${hallazgos != null and !hallazgos.isEmpty()}" class="space-y-1">
+                                        <div th:each="h : ${hallazgos}" class="flex flex-col">
+                                            <span th:classappend="${h.severity.name() == 'ALTA'} ? 'bg-red-100 text-red-800 border-red-200' : (${h.severity.name() == 'MEDIA'} ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-blue-100 text-blue-800 border-blue-200')"
+                                                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border w-fit"
+                                                  th:text="${h.severity.name() + ' · ' + h.category.displayName}"></span>
+                                            <span class="text-[11px] text-gray-600 mt-0.5" th:text="${h.detail}"></span>
+                                        </div>
+                                    </div>
+                                    <span th:if="${hallazgos == null or hallazgos.isEmpty()}"
+                                          class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                                        Normal
                                     </span>
                                 </td>
                                 <!-- Acciones -->

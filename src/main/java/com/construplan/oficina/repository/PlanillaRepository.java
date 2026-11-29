@@ -62,4 +62,14 @@ public interface PlanillaRepository extends JpaRepository<Planilla, Integer> {
     // Conteo total de planillas para una semana determinada
     @Query("SELECT COUNT(p) FROM Planilla p WHERE p.fechaInicio = :fechaInicio")
     long countByFechaInicio(@Param("fechaInicio") LocalDate fechaInicio);
+
+    // Carga planillas en rango de fechas junto con empleado y ajustes para auditoría estadística IA
+    @Query("SELECT DISTINCT p FROM Planilla p " +
+           "JOIN FETCH p.empleado " +
+           "LEFT JOIN FETCH p.ajustes " +
+           "WHERE p.fechaInicio BETWEEN :inicio AND :fin " +
+           "ORDER BY p.fechaInicio DESC")
+    List<Planilla> findByFechaInicioBetweenWithDetails(
+            @Param("inicio") LocalDate inicio,
+            @Param("fin") LocalDate fin);
 }

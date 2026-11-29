@@ -42,7 +42,7 @@ public class FieldAlertService {
         }
 
         String alertMessage = String.format(
-                "El empleado %s (DNI: %s) registró su ingreso sin tarea asignada para el %s. Se le indicó acercarse con su MONITOR a cargo.",
+                "El empleado %s (DNI: %s) registró su ingreso sin tarea asignada para el %s. Se le mostró el aviso para acercarse a su MONITOR a cargo y recibir asignación.",
                 employee.getNombreCompleto(),
                 employee.getDni(),
                 date);
