@@ -15,7 +15,7 @@
 
     <div th:replace="~{fragments/navbar :: navbar('validaciones')}"></div>
 
-    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="max-w-[96rem] mx-auto py-6 sm:px-6 lg:px-8">
 
         <!-- Encabezado -->
         <div class="px-4 py-6 sm:px-0 flex items-center justify-between">
@@ -71,43 +71,43 @@
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-primary">
                             <tr>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Empleado</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">DNI</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Proyecto</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Tarea</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Fecha</th>
-                                <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">H. Inicio</th>
-                                <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">H. Fin</th>
-                                <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Hrs Base</th>
-                                <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Hrs Extra</th>
-                                <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Estado</th>
-                                <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Auditoría IA</th>
-                                <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Acciones</th>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Empleado</th>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">DNI</th>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Proyecto</th>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Tarea</th>
+                                <th class="px-3 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider">Fecha</th>
+                                <th class="px-3 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">H. Inicio</th>
+                                <th class="px-3 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">H. Fin</th>
+                                <th class="px-3 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Hrs Base</th>
+                                <th class="px-3 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Hrs Extra</th>
+                                <th class="px-3 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Estado</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider min-w-[300px]">Auditoría IA</th>
+                                <th class="px-3 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
-                            <tr th:each="registro : ${registros}" class="hover:bg-gray-50 transition">
+                            <tr th:each="registro : ${registros}" class="hover:bg-gray-50 transition align-top">
                                 <!-- Empleado -->
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                <td class="px-3 py-3 whitespace-nowrap">
                                     <div class="flex items-center">
                                         <div class="flex-shrink-0 h-8 w-8 bg-primary rounded-full flex items-center justify-center">
                                             <span class="text-xs font-bold text-white"
                                                   th:text="${registro.empleadoEfectivo.nombres.substring(0,1) + registro.empleadoEfectivo.apellidos.substring(0,1)}"></span>
                                         </div>
-                                        <div class="ml-3">
+                                        <div class="ml-2.5">
                                             <p class="text-sm font-medium text-gray-900"
                                                th:text="${registro.empleadoEfectivo.nombreCompleto}"></p>
                                         </div>
                                     </div>
                                 </td>
                                 <!-- DNI -->
-                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600"
+                                <td class="px-3 py-3 whitespace-nowrap text-sm text-gray-600"
                                     th:text="${registro.empleadoEfectivo.dni}"></td>
                                 <!-- Proyecto -->
-                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600"
+                                <td class="px-3 py-3 whitespace-nowrap text-sm text-gray-600"
                                     th:text="${registro.nombreProyectoEfectivo}"></td>
                                 <!-- Tarea -->
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                <td class="px-3 py-3 whitespace-nowrap">
                                     <span th:if="${registro.tieneAsignacion}" class="text-sm text-gray-900" th:text="${registro.nombreTareaEfectiva}"></span>
                                     <div th:unless="${registro.tieneAsignacion}" class="flex flex-col gap-1">
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
@@ -120,36 +120,36 @@
                                     </div>
                                 </td>
                                 <!-- Fecha -->
-                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600"
+                                <td class="px-3 py-3 whitespace-nowrap text-sm text-gray-600"
                                     th:text="${#temporals.format(registro.fechaEfectiva, 'dd/MM/yyyy')}"></td>
                                 <!-- Hora Inicio -->
-                                <td class="px-4 py-3 whitespace-nowrap text-sm text-center text-gray-600"
+                                <td class="px-3 py-3 whitespace-nowrap text-sm text-center text-gray-600"
                                     th:text="${registro.horaInicio != null ? #temporals.format(registro.horaInicio, 'HH:mm') : '—'}"></td>
                                 <!-- Hora Fin -->
-                                <td class="px-4 py-3 whitespace-nowrap text-sm text-center text-gray-600"
+                                <td class="px-3 py-3 whitespace-nowrap text-sm text-center text-gray-600"
                                     th:text="${registro.horaFin != null ? #temporals.format(registro.horaFin, 'HH:mm') : '—'}"></td>
                                 <!-- Horas Base -->
-                                <td class="px-4 py-3 whitespace-nowrap text-sm text-center font-medium text-gray-900"
+                                <td class="px-3 py-3 whitespace-nowrap text-sm text-center font-medium text-gray-900"
                                     th:text="${registro.horasBase != null ? registro.horasBase : '0.00'}"></td>
                                 <!-- Horas Extra -->
-                                <td class="px-4 py-3 whitespace-nowrap text-sm text-center"
+                                <td class="px-3 py-3 whitespace-nowrap text-sm text-center"
                                     th:classappend="${registro.horasExtra != null and registro.horasExtra > 0 ? 'text-secondary font-semibold' : 'text-gray-500'}"
                                     th:text="${registro.horasExtra != null ? registro.horasExtra : '0.00'}"></td>
                                 <!-- Estado -->
-                                <td class="px-4 py-3 whitespace-nowrap text-center">
+                                <td class="px-3 py-3 whitespace-nowrap text-center">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                                         Pendiente
                                     </span>
                                 </td>
                                 <!-- Auditoría IA (Semáforo informativo) -->
-                                <td class="px-4 py-3 text-xs max-w-xs"
+                                <td class="px-4 py-3 text-xs min-w-[300px] max-w-md whitespace-normal align-top"
                                     th:with="hallazgos=${anomaliasPorRegistro != null ? anomaliasPorRegistro[registro.idRegistro] : null}">
-                                    <div th:if="${hallazgos != null and !hallazgos.isEmpty()}" class="space-y-1">
+                                    <div th:if="${hallazgos != null and !hallazgos.isEmpty()}" class="space-y-1.5">
                                         <div th:each="h : ${hallazgos}" class="flex flex-col">
                                             <span th:classappend="${h.severity.name() == 'ALTA'} ? 'bg-red-100 text-red-800 border-red-200' : (${h.severity.name() == 'MEDIA'} ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-blue-100 text-blue-800 border-blue-200')"
                                                   class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border w-fit"
                                                   th:text="${h.severity.name() + ' · ' + h.category.displayName}"></span>
-                                            <span class="text-[11px] text-gray-600 mt-0.5" th:text="${h.detail}"></span>
+                                            <span class="text-xs text-gray-700 mt-0.5 leading-snug" th:text="${h.detail}"></span>
                                         </div>
                                     </div>
                                     <span th:if="${hallazgos == null or hallazgos.isEmpty()}"
@@ -158,7 +158,7 @@
                                     </span>
                                 </td>
                                 <!-- Acciones -->
-                                <td class="px-4 py-3 whitespace-nowrap text-center">
+                                <td class="px-3 py-3 whitespace-nowrap text-center">
                                     <div class="flex items-center justify-center gap-2">
                                         <form th:action="@{/campo/validacion-registros/{id}/aprobar(id=${registro.idRegistro})}" method="post">
                                             <button type="submit"
