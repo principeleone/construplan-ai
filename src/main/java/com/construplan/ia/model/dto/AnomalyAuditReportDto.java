@@ -24,6 +24,8 @@ public class AnomalyAuditReportDto {
     private String aiProvider;
     private String executiveSummary;
     private List<AnomalyFindingDto> findings;
+    private WeeklyPayrollProjectionDto payrollProjection;
+    private AttendancePatternsDto attendancePatterns;
 
     public long getTotalAnomalies() {
         return highCount + mediumCount + lowCount;

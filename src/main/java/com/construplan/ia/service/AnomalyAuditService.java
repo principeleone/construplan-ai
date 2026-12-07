@@ -15,6 +15,8 @@ import com.construplan.empleado.repository.RegistroDiarioRepository;
 import com.construplan.ia.model.AnomalySeverity;
 import com.construplan.ia.model.dto.AnomalyAuditReportDto;
 import com.construplan.ia.model.dto.AnomalyFindingDto;
+import com.construplan.ia.model.dto.AttendancePatternsDto;
+import com.construplan.ia.model.dto.WeeklyPayrollProjectionDto;
 import com.construplan.oficina.model.entity.Planilla;
 import com.construplan.oficina.repository.PlanillaRepository;
 
@@ -31,7 +33,8 @@ public class AnomalyAuditService {
     private final RegistroDiarioRepository registroDiarioRepository;
     private final PlanillaRepository planillaRepository;
     private final StatisticalAnomalyDetector detector;
-    private final GeminiSummaryService geminiSummaryService;
+    private final ForecastAndPatternService forecastAndPatternService;
+    private final OllamaSummaryService ollamaSummaryService;
 
     @Transactional(readOnly = true)
     public AnomalyAuditReportDto generateAuditReport(LocalDate startDate, LocalDate endDate, boolean requestAiSummary) {
@@ -46,21 +49,27 @@ public class AnomalyAuditService {
         List<RegistroDiario> records = registroDiarioRepository.findAllInDateRangeWithDetails(effectiveStart, effectiveEnd);
         List<Planilla> payrolls = planillaRepository.findByFechaInicioBetweenWithDetails(effectiveStart, effectiveEnd);
 
+        LocalDate today = LocalDate.now();
         List<AnomalyFindingDto> findings = new ArrayList<>();
-        findings.addAll(detector.detectAttendanceAnomalies(records, LocalDate.now()));
+        findings.addAll(detector.detectAttendanceAnomalies(records, today));
         findings.addAll(detector.detectPayrollAnomalies(payrolls));
         List<AnomalyFindingDto> sortedFindings = detector.sortFindings(findings);
+
+        WeeklyPayrollProjectionDto payrollProjection = forecastAndPatternService.calculateWeeklyPayrollProjection(today);
+        AttendancePatternsDto attendancePatterns = forecastAndPatternService.analyzeAttendancePatterns(records, today);
 
         long highCount = sortedFindings.stream().filter(f -> f.getSeverity() == AnomalySeverity.ALTA).count();
         long mediumCount = sortedFindings.stream().filter(f -> f.getSeverity() == AnomalySeverity.MEDIA).count();
         long lowCount = sortedFindings.stream().filter(f -> f.getSeverity() == AnomalySeverity.BAJA).count();
 
-        GeminiSummaryService.SummaryResult summaryResult = geminiSummaryService.summarizeFindings(
+        OllamaSummaryService.SummaryResult summaryResult = ollamaSummaryService.summarizeFindings(
                 effectiveStart,
                 effectiveEnd,
                 records.size(),
                 payrolls.size(),
                 sortedFindings,
+                payrollProjection,
+                attendancePatterns,
                 requestAiSummary);
 
         return AnomalyAuditReportDto.builder()
@@ -75,6 +84,8 @@ public class AnomalyAuditService {
                 .aiProvider(summaryResult.provider())
                 .executiveSummary(summaryResult.summaryText())
                 .findings(sortedFindings)
+                .payrollProjection(payrollProjection)
+                .attendancePatterns(attendancePatterns)
                 .build();
     }
 

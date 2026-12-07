@@ -47,7 +47,7 @@
             <div class="flex items-center gap-2 pb-2">
                 <input type="checkbox" id="conIa" name="conIa" value="true" th:checked="${conIa}"
                        class="h-4 w-4 text-primary border-gray-300 rounded">
-                <label for="conIa" class="text-sm font-medium text-gray-700">Generar resumen con Gemini IA</label>
+                <label for="conIa" class="text-sm font-medium text-gray-700">Generar resumen con IA Local (Ollama)</label>
             </div>
             <button type="submit"
                     class="px-5 py-2 bg-primary text-white rounded-xl text-sm font-bold hover:bg-blue-800 transition">
@@ -81,17 +81,148 @@
 
         <!-- Resumen Ejecutivo IA -->
         <div class="bg-gradient-to-r from-primary to-blue-900 rounded-2xl shadow-md p-6 text-white mb-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <h2 class="text-lg font-bold flex items-center gap-2">
                     <span>✨ Resumen Ejecutivo de Auditoría</span>
                 </h2>
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 border border-white/20"
-                      th:text="${report.aiProvider}">Motor Estadístico</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="summaryProviderBadge"
+                          class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 border border-white/20"
+                          th:text="${report.aiProvider}">Motor Estadístico</span>
+                    <button type="button" onclick="abrirModalInterpretacion()"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-accent text-gray-900 hover:bg-yellow-300 transition shadow-sm">
+                        Ver / Interpretar con IA Local
+                    </button>
+                </div>
             </div>
-            <p class="text-sm text-blue-50 leading-relaxed whitespace-pre-line" th:text="${report.executiveSummary}"></p>
+            <p id="summaryTextMain" class="text-sm text-blue-50 leading-relaxed whitespace-pre-line" th:text="${report.executiveSummary}"></p>
             <p class="text-[11px] text-blue-200 mt-3">
-                Modo informativo: estas alertas ayudan a priorizar revisiones y no bloquean aprobaciones ni pagos.
+                Modo informativo: por defecto carga con el motor estadístico local al instante. Usa el botón o el check superior para solicitar la interpretación de Ollama.
             </p>
+        </div>
+
+        <!-- Proyección de Planilla Semanal y Patrones de Asistencia -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+
+            <!-- Proyección Semanal (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-200 p-5"
+                 th:if="${report.payrollProjection != null}"
+                 th:with="proj=${report.payrollProjection}">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">💰 Proyección de Planilla Semanal</h3>
+                        <p class="text-xs text-gray-500"
+                           th:text="'Semana ' + ${#temporals.format(proj.weekStart, 'dd/MM')} + ' al ' + ${#temporals.format(proj.weekEnd, 'dd/MM')} + ' · Día ' + ${proj.elapsedWorkDays} + ' de ' + ${proj.totalWorkDays}"></p>
+                    </div>
+                    <span th:if="${proj.trendLabel == 'POR_ENCIMA'}"
+                          class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-800">
+                        +<span th:text="${proj.variationPercentage}"></span>% sobre promedio
+                    </span>
+                    <span th:if="${proj.trendLabel == 'POR_DEBAJO'}"
+                          class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">
+                        <span th:text="${proj.variationPercentage}"></span>% bajo promedio
+                    </span>
+                    <span th:if="${proj.trendLabel == 'EN_RANGO'}"
+                          class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                        En rango normal
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                        <p class="text-[11px] font-semibold uppercase text-gray-500">Acumulado Actual</p>
+                        <p class="text-lg font-bold text-gray-900 mt-0.5"
+                           th:text="'S/ ' + ${#numbers.formatDecimal(proj.accumulatedCostToDate, 1, 'COMMA', 2, 'POINT')}"></p>
+                    </div>
+                    <div class="bg-blue-50 rounded-xl p-3 border border-blue-100">
+                        <p class="text-[11px] font-semibold uppercase text-primary">Proyectado Cierre (Sáb)</p>
+                        <p class="text-lg font-extrabold text-primary mt-0.5"
+                           th:text="'S/ ' + ${#numbers.formatDecimal(proj.projectedWeeklyCost, 1, 'COMMA', 2, 'POINT')}"></p>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                        <p class="text-[11px] font-semibold uppercase text-gray-500">Promedio Hist. (4 sem)</p>
+                        <p class="text-sm font-bold text-gray-800 mt-0.5"
+                           th:text="'S/ ' + ${#numbers.formatDecimal(proj.historicalWeeklyAverage, 1, 'COMMA', 2, 'POINT')}"></p>
+                    </div>
+                    <div class="bg-amber-50 rounded-xl p-3 border border-amber-100">
+                        <p class="text-[11px] font-semibold uppercase text-amber-800">Hrs Extra Proyectadas</p>
+                        <p class="text-sm font-bold text-amber-700 mt-0.5"
+                           th:text="${proj.projectedExtraHours} + ' h (' + ${proj.activeEmployeesWithRecords} + ' emp.)'"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patrones de Asistencia (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-200 p-5"
+                 th:if="${report.attendancePatterns != null}"
+                 th:with="pat=${report.attendancePatterns}">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-base font-bold text-gray-900">📊 Patrones de Asistencia y Obra</h3>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-semibold border border-amber-200">
+                            Pico H. Extra: <strong th:text="${pat.peakOvertimeDay}"></strong>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-800 font-semibold border border-red-200">
+                            Pico Incidencias: <strong th:text="${pat.peakIncidentDay}"></strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Por Día de la Semana -->
+                    <div class="border border-gray-100 rounded-xl overflow-hidden">
+                        <div class="bg-gray-50 px-3 py-2 text-xs font-bold text-gray-600 uppercase">Por Día de la Semana</div>
+                        <table class="min-w-full divide-y divide-gray-100 text-xs">
+                            <thead class="bg-white text-gray-500">
+                                <tr>
+                                    <th class="px-3 py-1.5 text-left">Día</th>
+                                    <th class="px-2 py-1.5 text-center">Reg.</th>
+                                    <th class="px-2 py-1.5 text-center">Incid.</th>
+                                    <th class="px-3 py-1.5 text-right">H. Extra</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr th:each="d : ${pat.byDayOfWeek}">
+                                    <td class="px-3 py-1.5 font-semibold text-gray-800" th:text="${d.dayName}"></td>
+                                    <td class="px-2 py-1.5 text-center text-gray-600" th:text="${d.totalRecords}"></td>
+                                    <td class="px-2 py-1.5 text-center"
+                                        th:classappend="${(d.forgottenExits + d.withoutTaskCount) > 0} ? 'text-red-600 font-bold' : 'text-gray-400'"
+                                        th:text="${d.forgottenExits + d.withoutTaskCount}"></td>
+                                    <td class="px-3 py-1.5 text-right font-medium text-gray-800" th:text="${d.overtimeHours} + ' h'"></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(pat.byDayOfWeek)}">
+                                    <td colspan="4" class="px-3 py-4 text-center text-gray-400">Sin datos en el rango</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Por Proyecto -->
+                    <div class="border border-gray-100 rounded-xl overflow-hidden">
+                        <div class="bg-gray-50 px-3 py-2 text-xs font-bold text-gray-600 uppercase">Por Proyecto</div>
+                        <table class="min-w-full divide-y divide-gray-100 text-xs">
+                            <thead class="bg-white text-gray-500">
+                                <tr>
+                                    <th class="px-3 py-1.5 text-left">Proyecto</th>
+                                    <th class="px-2 py-1.5 text-center">Metas</th>
+                                    <th class="px-3 py-1.5 text-right">H. Extra</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr th:each="p : ${pat.byProject}">
+                                    <td class="px-3 py-1.5 font-semibold text-gray-800 truncate max-w-[140px]" th:text="${p.projectName}"></td>
+                                    <td class="px-2 py-1.5 text-center text-gray-600" th:text="${p.goalCompletionRate} + '%'"></td>
+                                    <td class="px-3 py-1.5 text-right font-medium text-gray-800" th:text="${p.overtimeHours} + ' h'"></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(pat.byProject)}">
+                                    <td colspan="3" class="px-3 py-4 text-center text-gray-400">Sin datos en el rango</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
         <!-- Filtro de tabla en cliente -->
@@ -182,10 +313,49 @@
 
     <div th:replace="~{fragments/footer :: footer}"></div>
 
-    <script>
+    <!-- Modal de Interpretación IA Local -->
+    <div id="aiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-gray-200">
+            <div class="bg-gradient-to-r from-primary to-blue-900 px-6 py-4 flex items-center justify-between text-white">
+                <div>
+                    <h3 class="text-lg font-bold">✨ Interpretación de IA Local (Ollama)</h3>
+                    <p id="modalProvider" class="text-xs text-blue-200 mt-0.5" th:text="${report.aiProvider}"></p>
+                </div>
+                <button type="button" onclick="cerrarModalInterpretacion()"
+                        class="text-white/80 hover:text-white text-xl font-bold leading-none px-2">&times;</button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div id="modalLoading" class="hidden flex items-center gap-3 text-sm text-primary font-semibold py-6 justify-center">
+                    <svg class="animate-spin h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                    </svg>
+                    <span>Generando interpretación con Ollama...</span>
+                </div>
+
+                <div id="modalContent" class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-800 leading-relaxed whitespace-pre-line max-h-80 overflow-y-auto"
+                     th:text="${report.executiveSummary}"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
+                    <button type="button" id="btnRegenerarIa" onclick="solicitarInterpretacionOllama()"
+                            class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-blue-800 transition">
+                        Generar / Actualizar con Ollama
+                    </button>
+                    <button type="button" onclick="cerrarModalInterpretacion()"
+                            class="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-200 transition">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
         const searchFinding = document.getElementById('searchFinding');
         const filterSeverity = document.getElementById('filterSeverity');
         const filterTarget = document.getElementById('filterTarget');
+        let aiLoadedForCurrentView = /*[[${report.aiGenerated}]]*/ false;
 
         if (searchFinding) {
             searchFinding.addEventListener('input', filterFindings);
@@ -204,6 +374,47 @@
                 const matchTgt = !tgt || row.getAttribute('data-target') === tgt;
                 row.style.display = (matchText && matchSev && matchTgt) ? '' : 'none';
             });
+        }
+
+        function abrirModalInterpretacion() {
+            document.getElementById('aiModal').classList.remove('hidden');
+            if (!aiLoadedForCurrentView) {
+                solicitarInterpretacionOllama();
+            }
+        }
+
+        function cerrarModalInterpretacion() {
+            document.getElementById('aiModal').classList.add('hidden');
+        }
+
+        function solicitarInterpretacionOllama() {
+            const desde = document.getElementById('desde').value;
+            const hasta = document.getElementById('hasta').value;
+            const loading = document.getElementById('modalLoading');
+            const content = document.getElementById('modalContent');
+            const btn = document.getElementById('btnRegenerarIa');
+
+            loading.classList.remove('hidden');
+            content.classList.add('hidden');
+            btn.disabled = true;
+
+            fetch(`/oficina/auditoria-ia/interpretar?desde=${encodeURIComponent(desde)}&hasta=${encodeURIComponent(hasta)}`)
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('modalProvider').textContent = data.provider || 'Ollama Local';
+                    content.textContent = data.summary || 'Sin interpretación disponible.';
+                    document.getElementById('summaryProviderBadge').textContent = data.provider || 'Ollama Local';
+                    document.getElementById('summaryTextMain').textContent = data.summary || '';
+                    aiLoadedForCurrentView = Boolean(data.aiGenerated);
+                })
+                .catch(() => {
+                    content.textContent = 'No se pudo conectar con el servidor para obtener la interpretación.';
+                })
+                .finally(() => {
+                    loading.classList.add('hidden');
+                    content.classList.remove('hidden');
+                    btn.disabled = false;
+                });
         }
     </script>
 </body>
